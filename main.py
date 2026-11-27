@@ -1,5 +1,4 @@
 import sys
-import os
 import time
 from dotenv import load_dotenv
 
@@ -10,10 +9,10 @@ from streamlit_extras.add_vertical_space import add_vertical_space
 
 # LangChain Imports
 from langchain_community.document_loaders import UnstructuredURLLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import AzureChatOpenAI, AzureOpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain.chains import RetrievalQAWithSourcesChain
+from langchain_classic.chains import RetrievalQAWithSourcesChain
 
 # ------------------------------------------------------ PAGE CONFIG ------------------------------------------------------ #
 load_dotenv()
@@ -41,7 +40,6 @@ def get_vectorstore(docs):
     return FAISS.from_documents(documents=docs, embedding=embeddings)
 
 def get_conversation_chain(vectorstore):
-    # Use AzureChatOpenAI for gpt-3.5-turbo chat models
     llm = AzureChatOpenAI(
         azure_deployment="my-dna-gpt35turbo",
         api_key=st.secrets["AZURE_OPENAI_API_KEY"],
@@ -70,12 +68,9 @@ def initialize_session_state():
             st.session_state[key] = value
 
 def reset_session_state():
-    # Clear URL text inputs safely
     st.session_state.URL_1 = ""
     st.session_state.URL_2 = ""
     st.session_state.URL_3 = ""
-    
-    # Reset app state variables
     st.session_state.messages = []
     st.session_state.conversation_chain = None
     st.session_state.urls = []
@@ -85,7 +80,6 @@ def reset_session_state():
 def main():
     initialize_session_state()
 
-    # ------------------------------------------------------ SIDEBAR ------------------------------------------------------ #
     with st.sidebar:
         st.subheader("News Article URLs")
 
@@ -119,7 +113,6 @@ def main():
                         with st.spinner("Building Conversation Chain... ✅"):
                             st.session_state.conversation_chain = get_conversation_chain(vectorstore)
 
-                        # Persist processed state across reruns
                         st.session_state.urls = urls
                         st.session_state.is_processed = True
                         st.success("Done processing!", icon="✅")
@@ -137,10 +130,8 @@ def main():
         """)
         st.write("Made ❤️ by Lim Ming Jun")
 
-        # on_click handles state reset; no st.rerun() needed
         st.button("Reset All", on_click=reset_session_state)
 
-    # ------------------------------------------------------ MAIN LAYOUT ------------------------------------------------------ #
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
@@ -160,14 +151,13 @@ def main():
             if st.session_state.is_processed and st.session_state.conversation_chain is not None:
                 with st.spinner("Thinking..."):
                     result = st.session_state.conversation_chain.invoke({"question": prompt})
-                
+
                 answer = result.get("answer", "No answer generated.").strip()
                 sources = result.get("sources", "").strip()
                 assistant_response = f"{answer}\n\n**Sources:** {sources}" if sources else answer
             else:
                 assistant_response = "Sorry, please input your news URL and click the **Process URLs** button before querying!"
 
-            # Stream response while preserving newlines
             for word in assistant_response.split(" "):
                 full_response += word + " "
                 time.sleep(0.03)
