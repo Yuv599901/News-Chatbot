@@ -1,16 +1,11 @@
-faiss-cpu
-ipykernel
-langchain-openai
-langchain-google-genai
-langchain-community
-langchain
-openai
-tiktoken
-python-dotenv
-# python-magic-bin #==0.4.14
-python-magic #==0.4.27
-libmagic
 streamlit
 streamlit-extras
-unstructured #==0.11.6
-sentence-transformers
+python-dotenv
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-classic
+langchain-openai
+faiss-cpu
+unstructured
